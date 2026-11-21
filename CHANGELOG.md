@@ -2,6 +2,11 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [1.6.1] — 2026-11-21 — Export daté
+
+### Modifié
+- *Exporter en OPML* propose désormais un fichier daté du jour, au format année.mois.jour avant l'extension : `filactu-abonnements-2026.11.21.opml`. Sur PC, dans le navigateur et dans l'appli Android ; aucune nouvelle APK à installer (EXG-091).
+
 ## [1.6.0] — 2026-11-14 — Glisser entre catégories
 
 ### Ajouté

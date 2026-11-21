@@ -10,7 +10,7 @@ import {
 import type { Feed, FeedsStatus, Item, Subscriptions } from '../core/types';
 import { feedLabel } from '../core/subscriptions';
 import { ANDROID_BROWSERS, articleHref, fontScale, FONT_SIZES, canChooseBrowser, type FontSize } from '../core/links';
-import { saveMethod, type AndroidBridge } from '../core/download';
+import { exportFileName, saveMethod, type AndroidBridge } from '../core/download';
 import { AddFeedDialog, CategoriesDialog, Dialog, FeedDialog, useFocusInside } from './dialogs';
 import {
   IconAlert, IconAll, IconBookmark, IconBookmarkFilled, IconCheckAll, IconChevron, IconClose, IconCheckCircle, IconCircle, IconMenu,
@@ -768,7 +768,7 @@ function Settings({ store, state, onClose }: { store: Store; state: AppState; on
     if (stats) onClose();
   };
   const download = () => {
-    const name = 'filactu-abonnements.opml';
+    const name = exportFileName(new Date());
     const mime = 'text/x-opml';
     const bridge = (window as unknown as { FilActuAndroid?: AndroidBridge }).FilActuAndroid;
     const method = saveMethod(navigator.userAgent, typeof bridge?.saveFile === 'function');

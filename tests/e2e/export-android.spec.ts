@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { openNav, startWithData } from './helpers';
 
+/** Nom attendu : la date du jour avant l'extension (EXG-091). */
+const DATED = /^filactu-abonnements-\d{4}\.\d{2}\.\d{2}\.opml$/;
+
 const APP_UA = 'Mozilla/5.0 (Linux; Android 14; SM-S911B; wv) AppleWebKit/537.36 Chrome/130.0 Mobile Safari/537.36 FilActuAndroid/1.3.0';
 
 async function exportOpml(page: import('@playwright/test').Page) {
@@ -24,7 +27,7 @@ test.describe('appli Android', () => {
     await exportOpml(page);
     const saved = await page.evaluate(() => (window as unknown as { saved: { name: string; mime: string; content: string }[] }).saved);
     expect(saved).toHaveLength(1);
-    expect(saved[0].name).toBe('filactu-abonnements.opml');
+    expect(saved[0].name).toMatch(DATED);
     expect(saved[0].mime).toBe('text/x-opml');
     expect(saved[0].content).toMatch(/^<\?xml[\s\S]*<opml[\s\S]*xmlUrl=/);
   });
@@ -43,5 +46,15 @@ test('EXG-089 · sur PC, l’export télécharge le fichier', async ({ page }, i
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Réglages' }).click();
   await page.getByRole('button', { name: 'Exporter en OPML' }).click();
-  expect((await download).suggestedFilename()).toBe('filactu-abonnements.opml');
+  expect((await download).suggestedFilename()).toMatch(DATED);
+});
+
+test('EXG-091 · le fichier exporté porte la date du jour au format AAAA.MM.JJ', async ({ page }, info) => {
+  test.skip(info.project.name !== 'pc', 'PC');
+  await page.clock.setFixedTime(new Date(2026, 10, 21, 10, 0));
+  await startWithData(page);
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Réglages' }).click();
+  await page.getByRole('button', { name: 'Exporter en OPML' }).click();
+  expect((await download).suggestedFilename()).toBe('filactu-abonnements-2026.11.21.opml');
 });

@@ -139,7 +139,7 @@ Dans le volet, à droite de « Catégories », touchez **Gérer** :
 
 ### Et aussi
 - **Fil en erreur** ⚠ : le site n'a pas répondu lors des 3 dernières collectes. Ouvrez le menu ⋯ du fil : FilActu indique depuis quand et pourquoi (page introuvable, site en panne, site trop lent…). Certains sites refusent les lecteurs automatiques : FilActu ne contourne pas ce refus.
-- **Exporter** : Réglages → *Exporter en OPML* (sauvegarde, ou retour vers un autre lecteur). Le fichier s'appelle `filactu-abonnements.opml`.
+- **Exporter** : Réglages → *Exporter en OPML* (sauvegarde, ou retour vers un autre lecteur). Le fichier porte la date du jour, par exemple `filactu-abonnements-2026.11.21.opml` (année.mois.jour) : plusieurs sauvegardes ne s'écrasent pas et se rangent dans l'ordre.
   - Sur PC et dans Chrome sur le téléphone, il arrive dans les **Téléchargements** (sur PC, **Ctrl + J** affiche la liste).
   - Dans l'appli Android (version 1.3.0 ou plus récente), Android ouvre sa fenêtre d'enregistrement : choisissez le dossier (Téléchargements, par exemple), puis touchez **Enregistrer**. Le message « Fichier enregistré » confirme l'opération ; vous le retrouvez ensuite dans l'appli **Fichiers**.
 

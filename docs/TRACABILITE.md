@@ -1,6 +1,6 @@
 # Matrice de traçabilité
 
-> Générée par `npm run trace` — lots livrés : V0.1, V0.1.2, V0.1.3, V0.2, V0.3, V0.3.1, V0.3.2, V0.3.4, V0.4, V0.4.1, V0.4.2, V1.0, V1.0.1, V1.1, V1.2, V1.3, V1.4, V1.4.1, V1.5, V1.5.1, V1.6. Ne pas modifier à la main.
+> Générée par `npm run trace` — lots livrés : V0.1, V0.1.2, V0.1.3, V0.2, V0.3, V0.3.1, V0.3.2, V0.3.4, V0.4, V0.4.1, V0.4.2, V1.0, V1.0.1, V1.1, V1.2, V1.3, V1.4, V1.4.1, V1.5, V1.5.1, V1.6, V1.6.1. Ne pas modifier à la main.
 
 | Exigence | Lot livré | Tests | Statut |
 |---|---|---|---|
@@ -28,6 +28,7 @@
 | **EXG-023** Les articles sont triés du plus récent au plus ancien ; l'option « plus ancien d'abord » est disponible par vue. | oui | 2 | ✅ couverte |
 | **EXG-024** Filtre « non lus seulement » / « tous ». | oui | 1 | ✅ couverte |
 | **EXG-090** Sur écran tactile (appli Android, téléphone, tablette), on peut changer de catégorie en glissant le doigt sur la liste (demande du 2026-11-14). Un réglage choisit ce que fait le glissement sur la liste : *Marquer lu / À lire plus tard* (comportement d'avant, par défaut, EXG-042, EXG-050) ou *Changer de catégorie*. | oui | 7 | ✅ couverte |
+| **EXG-091** Le nom du fichier d'export OPML porte la date du jour de l'export, au format AAAA.MM.JJ, juste avant l'extension (demande du 2026-11-21). | oui | 3 | ✅ couverte |
 | **EXG-030** Trois affichages : Titres (une ligne par article : source, titre — renvoyé à la ligne s'il est long, jamais coupé —, âge), Magazine (source et fraîcheur sur une ligne, titre en entier dessous, vignette à droite — voir EXG-039), Cartes (grille, grande image, titre, fil, fraîcheur). | oui | 5 | ✅ couverte |
 | **EXG-037** Taille du texte des articles réglable sur 3 niveaux : Petit, Normal, Grand. | oui | 2 | ✅ couverte |
 | **EXG-038** Sur Android, choisir le navigateur qui ouvre les articles (Brave, Firefox, Edge, Samsung Internet, Chrome), au lieu de l'onglet intégré de Chrome. | oui | 7 | ✅ couverte |
@@ -428,3 +429,8 @@
 - tests/unit/v16.test.ts › EXG-090 · catégorie suivante / précédente dans l’ordre du volet, en boucle
 - tests/unit/v16.test.ts › EXG-090 · hors d’une catégorie : première vers la gauche, dernière vers la droite
 - tests/unit/v16.test.ts › EXG-090 · sans catégorie, ou avec une seule, rien ne change
+
+### EXG-091
+- tests/e2e/export-android.spec.ts › EXG-091 · le fichier exporté porte la date du jour au format AAAA.MM.JJ
+- tests/unit/v161.test.ts › EXG-091 · le nom du fichier d’export porte la date au format AAAA.MM.JJ avant l’extension
+- tests/unit/v161.test.ts › EXG-091 · mois et jour sur deux chiffres, date locale de l’appareil

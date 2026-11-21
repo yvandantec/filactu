@@ -16,3 +16,9 @@ export function saveMethod(userAgent: string, hasBridge: boolean): 'android' | '
   if (hasBridge) return 'android';
   return isAndroidApp(userAgent) ? 'old-app' : 'browser';
 }
+
+/** Nom du fichier d'export, daté du jour (date locale) : `filactu-abonnements-AAAA.MM.JJ.opml` — EXG-091. */
+export function exportFileName(now: Date): string {
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `filactu-abonnements-${now.getFullYear()}.${two(now.getMonth() + 1)}.${two(now.getDate())}.opml`;
+}
