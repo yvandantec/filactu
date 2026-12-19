@@ -33,6 +33,17 @@ describe('workflows GitHub Actions', () => {
     expect(data.on).toHaveProperty('workflow_dispatch');
   });
 
+  test('EXG-092 · le service de réveil extérieur peut lancer la collecte sans paramètre', () => {
+    const { data } = load('collect.yml');
+    const inputs = data.on.workflow_dispatch?.inputs ?? {};
+    expect(Object.values<Record<string, unknown>>(inputs).filter((i) => i.required)).toEqual([]);
+    // le guide donne l'adresse exacte du lancement de ce workflow, sur la branche principale
+    const guide = readFileSync(new URL('../../docs/GUIDE-UTILISATEUR.md', import.meta.url), 'utf8');
+    expect(guide).toContain('https://api.github.com/repos/yvandantec/filactu/actions/workflows/collect.yml/dispatches');
+    expect(guide).toContain('{"ref":"main"}');
+    expect(guide).toMatch(/### 2\.6 /);
+  });
+
   test('EXG-081 · l’enregistrement réessaie assez longtemps pendant une panne de GitHub', () => {
     const { data } = load('collect.yml');
     const save = data.jobs.collect.steps.find((st: Record<string, string>) => st.name === 'Enregistrer');

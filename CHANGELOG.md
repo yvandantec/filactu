@@ -2,6 +2,11 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [1.6.2] — 2026-12-19 — Collecte régulière
+
+### Modifié
+- GitHub ne lançait le robot que toutes les 3 à 6 heures, d'où le bandeau « pas à jour » à chaque ouverture. Un service de réveil gratuit, extérieur à GitHub (cron-job.org), lance désormais la collecte toutes les 15 minutes ; la planification de GitHub reste en secours. Réglage à faire une fois : guide, § 2.6 (EXG-092). Aucune nouvelle APK à installer.
+
 ## [1.6.1] — 2026-11-21 — Export daté
 
 ### Modifié

@@ -52,6 +52,39 @@ Répétez l'étape 2.3 sur chaque appareil : la clé est saisie une fois par app
 2. Dans FilActu : **Réglages** → **Importer un fichier OPML** → choisissez le fichier.
 3. Vos catégories et vos fils apparaissent. Les premiers articles arrivent à la collecte suivante (15 minutes au plus), ou tout de suite si vous appuyez sur **Actualiser** ⟳.
 
+### 2.6 Réveiller le robot toutes les 15 minutes
+
+GitHub ne lance pas le robot à l'heure prévue : sur un compte gratuit, il ne le fait souvent que toutes les 3 à 6 heures. Un service gratuit, **cron-job.org**, donne donc le signal de départ toutes les 15 minutes. Il lui faut sa propre clé, qui ne sert qu'à lancer la collecte : il ne peut lire ni vos fils ni vos lectures.
+
+**A. Créer la clé du service de réveil**
+
+1. Ouvrez <https://github.com/settings/personal-access-tokens/new>.
+2. **Token name** : `FilActu réveil` ; **Expiration** : la durée la plus longue proposée.
+3. **Repository access** → *Only select repositories* → cochez **seulement** `filactu` (pas `filactu-data`).
+4. **Permissions** → *Repository permissions* → **Actions** : *Read and write*. Ne touchez à rien d'autre.
+5. Cliquez **Generate token** et copiez la clé (elle commence par `github_pat_`).
+
+**B. Créer le réveil sur cron-job.org**
+
+1. Créez un compte gratuit sur <https://cron-job.org> et confirmez votre adresse e-mail.
+2. Cliquez **Create cronjob**.
+3. Onglet **Common** :
+   - **Title** : `FilActu collecte`
+   - **URL** : `https://api.github.com/repos/yvandantec/filactu/actions/workflows/collect.yml/dispatches`
+   - **Execution schedule** : *Every 15 minutes*.
+4. Onglet **Advanced** :
+   - **Request method** : `POST`
+   - **Headers** : ajoutez ces trois lignes (bouton *Add*), en remplaçant `VOTRE_CLE` par la clé copiée en A :
+     - `Authorization` → `Bearer VOTRE_CLE`
+     - `Accept` → `application/vnd.github+json`
+     - `X-GitHub-Api-Version` → `2022-11-28`
+   - **Request body** : `{"ref":"main"}`
+5. Cliquez **Test run** (ou *Save* puis *Test run*) : la réponse doit être **204**. Si vous lisez 401, la clé est mal collée ; 404, l'adresse ou la permission *Actions* est fausse. Enregistrez avec **Save**.
+
+Pour vérifier : sur <https://github.com/yvandantec/filactu/actions/workflows/collect.yml>, une collecte doit apparaître toutes les 15 minutes, marquée *workflow_dispatch*.
+
+**Quand la clé expire**, le bandeau « pas à jour » revient régulièrement et cron-job.org vous prévient par e-mail des échecs. Refaites l'étape A, puis remplacez la clé dans l'en-tête `Authorization` du réveil.
+
 ## 3. L'écran principal
 
 ![FilActu sur PC : volet de gauche, liste des articles en affichage Magazine](images/pc-magazine.png)
@@ -188,7 +221,7 @@ Tout se fait au clavier : `Tab` passe d'un bouton à l'autre (un contour vert mo
 
 ## 12. Questions fréquentes
 
-**Les nouveaux articles n'arrivent pas, ou le bandeau « Les articles n'ont pas été mis à jour depuis… » s'affiche.** GitHub lance le robot moins souvent que prévu (parfois toutes les quelques heures) ; c'est pourquoi FilActu demande lui-même une collecte à chaque ouverture quand la dernière date de plus de 20 minutes. Le robot ne met qu'une trentaine de secondes : FilActu surveille sa fin et affiche les nouveaux articles aussitôt, puis le bandeau disparaît. Si le bandeau reste affiché plus de 3 minutes, la **clé du robot a expiré** : renouvelez-la (§ 2.1) puis mettez-la dans le secret `DATA_REPO_TOKEN` (§ 2.2). Attention : « Regenerate token » sur GitHub rend l'ancienne clé inutilisable partout, il faut donc la remplacer **à la fois** dans le secret et sur chaque appareil.
+**Les nouveaux articles n'arrivent pas, ou le bandeau « Les articles n'ont pas été mis à jour depuis… » s'affiche.** GitHub lance le robot moins souvent que prévu (parfois toutes les quelques heures) : vérifiez d'abord que le réveil cron-job.org est en place et que sa clé n'a pas expiré (§ 2.6). En plus, FilActu demande lui-même une collecte à chaque ouverture quand la dernière date de plus de 20 minutes. Le robot ne met qu'une trentaine de secondes : FilActu surveille sa fin et affiche les nouveaux articles aussitôt, puis le bandeau disparaît. Si le bandeau reste affiché plus de 3 minutes, la **clé du robot a expiré** : renouvelez-la (§ 2.1) puis mettez-la dans le secret `DATA_REPO_TOKEN` (§ 2.2). Attention : « Regenerate token » sur GitHub rend l'ancienne clé inutilisable partout, il faut donc la remplacer **à la fois** dans le secret et sur chaque appareil.
 
 **Après un gros import, certains fils n'ont pas encore d'articles.** Pour ne jamais dépasser le temps que GitHub lui accorde, le robot s'arrête au bout de 6 minutes et garde ce qu'il a déjà récupéré. Les fils qu'il n'a pas eu le temps de lire passent en premier à la collecte suivante. Ils ne sont pas signalés en erreur ; patientez une ou deux collectes.
 

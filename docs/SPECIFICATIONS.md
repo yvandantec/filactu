@@ -67,6 +67,7 @@ FilActu est un lecteur de fils RSS personnel, inspiré de Feedly :
 | DEC-06 | Pas de framework lourd : TypeScript + Vite + Preact | Appli légère, démarrage rapide sur mobile, outillage de test standard (Vitest, Playwright). |
 | DEC-07 | La clé GitHub est stockée sur l'appareil et n'est jamais envoyée ailleurs qu'à `api.github.com` | Sécurité. |
 | DEC-08 | Sur Android, une petite appli native (dossier `android/`, Java, WebView) remplace l'installation par Chrome | Une appli installée par Chrome ouvre toujours les liens dans un onglet intégré de Chrome ou via un menu de choix, quel que soit le navigateur par défaut. L'appli native confie les liens à Android, qui ouvre directement le navigateur par défaut. Clé de signature hors dépôt (`~/.android-keys`). |
+| DEC-09 | Le signal de départ de la collecte vient d'un service de réveil extérieur (cron-job.org), la planification GitHub restant en secours | Sur un compte gratuit, GitHub ne garantit pas l'heure des tâches planifiées : en décembre 2026 il n'en lançait qu'une sur quinze environ. Le service extérieur ne reçoit qu'une clé limitée au lancement de la collecte : il ne peut lire ni les fils ni les données de lecture. |
 
 ### 3.2 Modèle de données (dépôt `filactu-data`)
 
@@ -222,6 +223,7 @@ Un article est **lu** si : (horodatage dans `read` > horodatage dans `unread`) *
 | EXG-082 | Le bandeau « articles pas à jour » est écrit en langage courant et peut se fermer. | Il indique depuis combien de temps les articles n'ont pas été mis à jour, sans mot technique (ni « secret », ni nom de variable, ni numéro de paragraphe) ; il propose un lien « Comment réparer » vers le guide et un bouton pour le fermer. Réglages indiquent « Dernière mise à jour : il y a … ». |
 | EXG-087 | La collecte planifiée évite les minutes les plus demandées sur GitHub (demande du 2026-11-11 : bandeau « pas à jour » à chaque ouverture). | Toujours 4 collectes par heure, espacées de 15 minutes, mais jamais aux minutes 0, 15, 30 ni 45, que GitHub abandonne le plus souvent quand il est chargé. |
 | EXG-088 | Après une demande de collecte (bouton *Actualiser* ou lancement automatique EXG-078), les nouveaux articles s'affichent dès que le robot a fini. | L'appli vérifie toutes les 5 secondes si le robot a terminé (au plus 3 minutes) et recharge les articles aussitôt, sans attente fixe ; le bandeau « pas à jour » disparaît alors. Une seule demande à la fois : un appui sur *Actualiser* pendant une collecte en cours n'en relance pas une seconde. |
+| EXG-092 | La collecte est relancée toutes les 15 minutes par un service de réveil extérieur à GitHub (demande du 2026-12-19 : bandeau « pas à jour » à chaque ouverture malgré EXG-087 ; GitHub ne lançait le robot que toutes les 3 à 6 heures). | Le service (gratuit, par exemple cron-job.org) envoie à GitHub la même demande que le bouton *Actualiser* (`POST …/actions/workflows/collect.yml/dispatches`, branche `main`), avec une clé dédiée limitée au dépôt `filactu` et à la permission *Actions* (DEC-09). La demande ne doit exiger aucun paramètre. La planification GitHub reste en place en secours. Le guide (§ 2.6) décrit le réglage pas à pas. |
 | EXG-077 | Pas de doublon. | Un même article (même fil, même guid ou même lien) n'apparaît qu'une fois, même s'il est republié avec une nouvelle date. |
 
 ## 5. Exigences non fonctionnelles
@@ -264,7 +266,8 @@ Le workflow du collecteur lit la clé dans le **secret** `DATA_REPO_TOKEN` du d�
 | Risque | Parade |
 |---|---|
 | GitHub désactive les workflows planifiés d'un dépôt public sans activité pendant 60 jours. | Un workflow mensuel réactive la planification ; une alerte s'affiche dans l'appli si la dernière collecte date de plus de 2 heures. |
-| Les planifications GitHub peuvent prendre du retard (5 à 20 min aux heures chargées). | Accepté ; le bouton *Actualiser* lance une collecte immédiate. |
+| ~~Les planifications GitHub peuvent prendre du retard (5 à 20 min aux heures chargées).~~ En pratique GitHub abandonne la plupart des tâches planifiées (une sur quinze lancée en décembre 2026). | Service de réveil extérieur toutes les 15 minutes (EXG-092, DEC-09) ; l'appli demande aussi une collecte à l'ouverture ; le bouton *Actualiser* lance une collecte immédiate. |
+| La clé du service de réveil expire (1 an au plus). | Le bandeau « pas à jour » réapparaît ; le guide (§ 2.6) explique comment la renouveler. |
 | L'historique du dépôt de données grossit (un commit par collecte). | Un workflow mensuel compacte l'historique (nouveau commit racine). |
 | Certains sites bloquent les robots ou exigent un navigateur. | Identifiant de robot explicite, statut d'erreur visible (EXG-015). |
 | Limite de l'API GitHub (5 000 requêtes/h). | Requêtes conditionnelles (ETag), regroupement des écritures (EXG-073). |
@@ -295,3 +298,4 @@ Le workflow du collecteur lit la clé dans le **secret** `DATA_REPO_TOKEN` du d�
 | **V1.5.1 — Export sur Android** | L'appli Android enregistre le fichier d'export OPML | EXG-089 |
 | **V1.6 — Glisser entre catégories** | Changer de catégorie d'un glissement de doigt, en boucle (au choix dans les réglages) | EXG-090 |
 | **V1.6.1 — Export daté** | La date de l'export dans le nom du fichier OPML | EXG-091 |
+| **V1.6.2 — Collecte régulière** | Réveil du robot par un service extérieur à GitHub | EXG-092 |

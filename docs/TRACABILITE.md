@@ -68,6 +68,7 @@
 | **EXG-082** Le bandeau « articles pas à jour » est écrit en langage courant et peut se fermer. | oui | 1 | ✅ couverte |
 | **EXG-087** La collecte planifiée évite les minutes les plus demandées sur GitHub (demande du 2026-11-11 : bandeau « pas à jour » à chaque ouverture). | oui | 1 | ✅ couverte |
 | **EXG-088** Après une demande de collecte (bouton *Actualiser* ou lancement automatique EXG-078), les nouveaux articles s'affichent dès que le robot a fini. | oui | 3 | ✅ couverte |
+| **EXG-092** La collecte est relancée toutes les 15 minutes par un service de réveil extérieur à GitHub (demande du 2026-12-19 : bandeau « pas à jour » à chaque ouverture malgré EXG-087 ; GitHub ne lançait le robot que toutes les 3 à 6 heures). |  | 1 | ✅ couverte |
 | **EXG-077** Pas de doublon. | oui | 6 | ✅ couverte |
 | **ENF-01** Performance : affichage de la liste en moins de 1,5 s à l'ouverture sur un téléphone de milieu de gamme (articles en cache), défilement fluide avec 2 000 articles chargés. | oui | 2 | ✅ couverte |
 | **ENF-02** Accessibilité : navigation complète au clavier, contrastes conformes RGAA/WCAG AA, libellés pour les lecteurs d'écran, zones tactiles d'au moins 44 px. | oui | 6 | ✅ couverte |
@@ -434,3 +435,6 @@
 - tests/e2e/export-android.spec.ts › EXG-091 · le fichier exporté porte la date du jour au format AAAA.MM.JJ
 - tests/unit/v161.test.ts › EXG-091 · le nom du fichier d’export porte la date au format AAAA.MM.JJ avant l’extension
 - tests/unit/v161.test.ts › EXG-091 · mois et jour sur deux chiffres, date locale de l’appareil
+
+### EXG-092
+- tests/unit/workflows.test.ts › EXG-092 · le service de réveil extérieur peut lancer la collecte sans paramètre
